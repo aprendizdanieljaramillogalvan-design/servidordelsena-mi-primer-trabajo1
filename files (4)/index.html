@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EcoCalc Móvil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="phone">
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+        <span>📶 EcoTrackr</span>
+        <span id="apiStatus" class="api-status status-disconnected">Desconectado</span>
+        <span>🔋 100%</span>
+    </div>
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1>🌿 EcoCalc</h1>
+        <p>App Móvil · API Conectada</p>
+    </div>
+
+    <!-- ===== SCREEN 1: CALCULADORA ===== -->
+    <div id="screen-calc" class="screen active">
+        <div class="content">
+            <input type="text"   id="movilNombre" class="movil-input" placeholder="Tu nombre (opcional)">
+            <input type="number" id="movilNum1"   class="movil-input" placeholder="Primer número">
+            <input type="number" id="movilNum2"   class="movil-input" placeholder="Segundo número">
+
+            <div class="movil-resultado">
+                <div style="color:#666;font-size:14px;margin-bottom:5px;">RESULTADO</div>
+                <div id="movilPantalla" class="movil-numero">Esperando datos...</div>
+            </div>
+
+            <div class="botones-movil">
+                <button onclick="movilSumar()"       class="btn-movil btn-verde">➕ Sumar</button>
+                <button onclick="movilRestar()"      class="btn-movil btn-naranja">➖ Restar</button>
+                <button onclick="movilMultiplicar()" class="btn-movil btn-morado">✖️ Multi</button>
+                <button onclick="movilDividir()"     class="btn-movil btn-rojo">➗ Div</button>
+                <button onclick="movilPorcentaje()"  class="btn-movil btn-amarillo">% Modulo</button>
+                <button onclick="movilSaludar()"     class="btn-movil btn-verde">👋 Hola</button>
+                <button onclick="movilRaiz()"        class="btn-movil btn-azul">√ Raíz</button>
+                <button onclick="movilPotencia()"    class="btn-movil btn-rosa">^ Potencia</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN 2: ÚLTIMO CÁLCULO ===== -->
+    <div id="screen-ultimo" class="screen">
+        <div class="content">
+            <div class="movil-resultado" style="margin-top:30px;">
+                <div style="color:#666;font-size:14px;margin-bottom:5px;">ÚLTIMO CÁLCULO</div>
+                <div id="ultimoPantalla" class="movil-numero">Pulsa para cargar...</div>
+            </div>
+            <button class="btn-movil btn-verde" style="width:100%;margin-top:10px;" onclick="obtenerUltimoCalculo()">🔄 Obtener Último</button>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN 3: TECNOLOGÍAS ===== -->
+    <div id="screen-tech" class="screen">
+        <div class="tech-screen">
+
+            <!-- ESTACIÓN 1: SPEECH -->
+            <div class="tech-section">
+                <div class="tech-section-title">🔊 Voz</div>
+
+                <textarea class="tech-textarea" id="speech-text">Hola, esto es JavaScript hablando. Bienvenidos a EcoCalc.</textarea>
+
+                <div class="tech-controls-row">
+                    <label class="tech-label">Velocidad
+                        <input type="range" id="rate" class="tech-range" min="0.5" max="2" step="0.1" value="1">
+                        <span id="rate-val">1.0×</span>
+                    </label>
+                    <label class="tech-label">Tono
+                        <input type="range" id="pitch" class="tech-range" min="0.5" max="2" step="0.1" value="1">
+                        <span id="pitch-val">1.0</span>
+                    </label>
+                </div>
+                <label class="tech-label" style="margin-bottom:12px;">Voz
+                    <select class="tech-select" id="voice-select"><option>Cargando...</option></select>
+                </label>
+
+                <div class="tech-btn-row">
+                    <button class="tech-btn tech-btn-primary" onclick="speak()">▶ Hablar</button>
+                    <button class="tech-btn tech-btn-danger"  onclick="stopSpeech()">■ Detener</button>
+                </div>
+
+                <div class="visualizer" id="visualizer"></div>
+                <p class="speech-status" id="speech-status">Esperando...</p>
+            </div>
+
+            <!-- ESTACIÓN 2: IoT -->
+            <div class="tech-section">
+                <div class="tech-section-title">📡 Sensores IoT</div>
+
+                <div class="iot-grid">
+                    <div class="sensor-card" id="card-temp">
+                        <span class="sensor-icon">🌡️</span>
+                        <div class="sensor-lbl">Temp</div>
+                        <div class="sensor-val" id="val-temp">--</div>
+                        <div class="sensor-unit">°C</div>
+                        <div class="sparkline"><svg id="spark-temp"></svg></div>
+                    </div>
+                    <div class="sensor-card" id="card-hum">
+                        <span class="sensor-icon">💧</span>
+                        <div class="sensor-lbl">Humedad</div>
+                        <div class="sensor-val" id="val-hum">--</div>
+                        <div class="sensor-unit">% HR</div>
+                        <div class="sparkline"><svg id="spark-hum"></svg></div>
+                    </div>
+                    <div class="sensor-card" id="card-air">
+                        <span class="sensor-icon">🌬️</span>
+                        <div class="sensor-lbl">Aire</div>
+                        <div class="sensor-val" id="val-air">--</div>
+                        <div class="sensor-unit">AQI</div>
+                        <div class="sparkline"><svg id="spark-air"></svg></div>
+                    </div>
+                </div>
+
+                <div class="iot-terminal" id="iot-log"></div>
+
+                <div class="iot-footer">
+                    <button class="tech-btn tech-btn-primary" id="iot-btn" onclick="toggleIoT()">▶ INICIAR</button>
+                    <button class="tech-btn tech-btn-secondary" onclick="clearIoTLog()">LIMPIAR</button>
+                    <span class="iot-status-txt"><span class="dot" id="dot"></span><span id="iot-status">OFFLINE</span></span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+        <div class="nav-item active"  id="tab-calc"  onclick="showTab('calc')">🧮 Calc</div>
+        <div class="nav-item"         id="tab-ultimo" onclick="showTab('ultimo')">🔄 Último</div>
+        <div class="nav-item"         id="tab-tech"  onclick="showTab('tech')">⚡ Tech</div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
